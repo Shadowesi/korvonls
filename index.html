@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f8ff" />
+  <meta name="description" content="Kétnyelvű matematika és fizika tananyag: körvonal hossza, körlap területe, kalkulátor és interaktív körmozgás." />
+  <title>A körvonal hossza és a körlap területe</title>
+<style>
+:root {
+      --bg: #f5f8ff;
+      --surface: #ffffff;
+      --surface-soft: #f0f5ff;
+      --ink: #17233b;
+      --muted: #64728b;
+      --line: #e3eaf5;
+      --blue: #3568e8;
+      --blue-dark: #204fc9;
+      --cyan: #19a6b8;
+      --green: #16875f;
+      --green-soft: #e8f8f1;
+      --red: #c44b56;
+      --red-soft: #fff0f1;
+      --shadow: 0 18px 50px rgba(31, 59, 112, .08);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    button, input { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255,255,255,.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(224,232,244,.9);
+    }
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -.03em; }
+    .brand-mark {
+      width: 38px; height: 38px; display: grid; place-items: center; border-radius: 13px;
+      color: white; background: linear-gradient(135deg, var(--blue), #6c8fff); box-shadow: 0 8px 20px rgba(53,104,232,.25);
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .nav-right { display: flex; align-items: center; gap: 22px; }
+    .nav-links { display: flex; gap: 22px; color: var(--muted); font-size: 14px; font-weight: 650; }
+    .nav-links a:hover { color: var(--blue); }
+    .lang-switch { display: flex; gap: 4px; padding: 4px; background: #eef2fa; border: 1px solid var(--line); border-radius: 12px; }
+    .lang-switch button {
+      border: 0; border-radius: 8px; padding: 7px 11px; background: transparent; color: var(--muted);
+      cursor: pointer; font-size: 12px; font-weight: 800; transition: .2s;
+    }
+    .lang-switch button.active { color: var(--blue-dark); background: white; box-shadow: 0 2px 7px rgba(24,46,90,.1); }
+    .hero { padding: 68px 0 48px; }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 50px; align-items: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--blue); background: #eaf0ff; border: 1px solid #dce6ff; border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); }
+    h1 { margin: 19px 0 16px; max-width: 650px; font-size: clamp(38px, 5vw, 58px); letter-spacing: -.055em; line-height: 1.08; }
+    .hero p { max-width: 600px; margin: 0; color: var(--muted); font-size: 17px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid transparent; border-radius: 13px; padding: 12px 17px; font-weight: 750; cursor: pointer; transition: transform .18s, box-shadow .18s, background .18s; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { color: white; background: var(--blue); box-shadow: 0 9px 22px rgba(53,104,232,.22); }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-secondary { color: var(--ink); background: white; border-color: var(--line); }
+    .hero-art {
+      position: relative; min-height: 335px; display: grid; place-items: center; overflow: hidden;
+      background: linear-gradient(145deg, #eaf1ff 0%, #f7fbff 52%, #e8f8fa 100%);
+      border: 1px solid #e1eafa; border-radius: 30px; box-shadow: var(--shadow);
+    }
+    .hero-art::before, .hero-art::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid rgba(53,104,232,.12); }
+    .hero-art::before { width: 310px; height: 310px; }
+    .hero-art::after { width: 380px; height: 380px; }
+    .circle-diagram { position: relative; z-index: 1; width: min(290px, 80%); filter: drop-shadow(0 12px 16px rgba(53,104,232,.12)); }
+    .art-label { position: absolute; z-index: 2; padding: 7px 11px; border: 1px solid #e0e8f4; border-radius: 10px; background: rgba(255,255,255,.94); box-shadow: 0 5px 14px rgba(28,55,105,.08); font-size: 12px; font-weight: 800; }
+    .label-radius { left: 10%; bottom: 18%; color: var(--blue); }
+    .label-diameter { right: 7%; top: 17%; color: var(--cyan); }
+    .section { padding: 36px 0 46px; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 22px; }
+    .section-kicker { color: var(--blue); font-weight: 800; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+    h2 { margin: 5px 0 0; font-size: clamp(27px, 3vw, 36px); letter-spacing: -.04em; line-height: 1.15; }
+    .section-desc { max-width: 510px; color: var(--muted); margin: 0; font-size: 14px; }
+    .formula-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .formula-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 25px; box-shadow: var(--shadow); }
+    .formula-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .formula-type { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+    .formula-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: #edf2ff; color: var(--blue); font-size: 20px; }
+    .formula-tag { padding: 5px 9px; border-radius: 999px; color: var(--blue-dark); background: #edf2ff; font-size: 11px; font-weight: 800; }
+    .formula-equation { margin: 25px 0 14px; padding: 17px 12px; border-radius: 15px; background: #f7f9fe; text-align: center; color: #22365e; font-size: clamp(26px, 3.5vw, 36px); font-weight: 800; letter-spacing: -.04em; }
+    .formula-equation .accent { color: var(--blue); }
+    .formula-card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .note { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px; margin-top: 18px; border: 1px solid #dcebf2; border-radius: 15px; background: #f1fbfc; color: #45616f; font-size: 13px; }
+    .note strong { color: #1f6877; }
+    .note-symbol { flex: 0 0 25px; width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; background: #dff5f7; color: #167d8c; font-weight: 900; }
+    .terms { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 20px; }
+    .term { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 14px 13px; }
+    .term-symbol { color: var(--blue); font-size: 17px; font-weight: 850; }
+    .term-name { margin-top: 5px; font-size: 12px; font-weight: 750; }
+    .term-sub { color: var(--muted); font-size: 11px; }
+    .example-layout { display: grid; grid-template-columns: .85fr 1.15fr; gap: 18px; }
+    .example-intro { padding: 25px; background: linear-gradient(145deg, #244eb3, #3975e9); border-radius: var(--radius); color: white; box-shadow: 0 15px 32px rgba(40,87,190,.18); }
+    .example-intro .small-label { color: #cbd9ff; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .example-intro h3 { margin: 10px 0; font-size: 25px; letter-spacing: -.035em; }
+    .example-intro p { margin: 0; color: #e1eaff; font-size: 14px; }
+    .example-steps { background: white; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; box-shadow: var(--shadow); }
+    .step { display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 9px 0; }
+    .step + .step { border-top: 1px solid #edf1f7; }
+    .step-num { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 9px; background: #edf2ff; color: var(--blue); font-size: 12px; font-weight: 850; }
+    .step-title { font-size: 13px; font-weight: 850; }
+    .step-math { margin-top: 3px; color: var(--muted); font-size: 13px; }
+    .calculator { display: grid; grid-template-columns: .75fr 1.25fr; gap: 18px; }
+    .calc-input-card, .calc-result-card { background: white; border: 1px solid var(--line); border-radius: var(--radius); padding: 23px; box-shadow: var(--shadow); }
+    .calc-input-card label { display: block; margin-bottom: 9px; font-size: 13px; font-weight: 800; }
+    .input-wrap { display: flex; align-items: center; border: 1px solid #dbe4f2; border-radius: 13px; overflow: hidden; background: #fbfcff; }
+    .input-wrap input { width: 100%; min-width: 0; border: 0; outline: none; padding: 13px 14px; background: transparent; color: var(--ink); font-size: 18px; font-weight: 750; }
+    .input-unit { padding: 0 14px; color: var(--muted); font-weight: 750; }
+    .calc-hint { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; height: 100%; }
+    .result-box { display: flex; flex-direction: column; justify-content: center; padding: 17px; border-radius: 15px; background: #f5f8ff; }
+    .result-box:last-child { background: #eefafa; }
+    .result-label { color: var(--muted); font-size: 12px; font-weight: 750; }
+    .result-number { margin: 7px 0 0; color: var(--blue-dark); font-size: clamp(22px, 3vw, 30px); font-weight: 850; letter-spacing: -.04em; overflow-wrap: anywhere; }
+    .result-box:last-child .result-number { color: #137d86; }
+    .result-exact { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .quiz-section { padding: 54px 0 75px; }
+    .quiz-wrap { overflow: hidden; background: white; border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); }
+    .quiz-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 27px; border-bottom: 1px solid var(--line); }
+    .quiz-heading h2 { font-size: 25px; }
+    .quiz-meta { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; font-weight: 750; }
+    .score-pill { padding: 7px 11px; background: #eef3ff; color: var(--blue-dark); border-radius: 999px; }
+    .progress-track { height: 5px; background: #edf1f8; }
+    .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--blue), var(--cyan)); transition: width .35s; }
+    .quiz-body { padding: 28px; }
+    .question-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; font-weight: 800; }
+    .question-tag { color: var(--blue); background: #edf2ff; padding: 5px 9px; border-radius: 999px; }
+    .question { margin: 16px 0 21px; font-size: clamp(19px, 2.5vw, 25px); line-height: 1.35; letter-spacing: -.025em; font-weight: 800; }
+    .answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .answer {
+      min-height: 67px; display: flex; align-items: center; gap: 11px; padding: 13px 14px;
+      text-align: left; border: 1px solid #dfe6f1; border-radius: 14px; background: #fff; color: var(--ink); cursor: pointer;
+      font-weight: 750; transition: .18s;
+    }
+    .answer:hover:not(:disabled) { border-color: #9bb5fb; background: #f8faff; transform: translateY(-2px); }
+    .answer:disabled { cursor: default; }
+    .answer-letter { flex: 0 0 27px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 8px; background: #f0f3f9; color: #66738b; font-size: 11px; font-weight: 900; }
+    .answer.correct { border-color: #8bd5b7; background: var(--green-soft); color: #116747; }
+    .answer.correct .answer-letter { background: #c9f0df; color: #116747; }
+    .answer.wrong { border-color: #f0b4ba; background: var(--red-soft); color: #9d3540; }
+    .answer.wrong .answer-letter { background: #ffdcdf; color: #9d3540; }
+    .feedback { display: none; margin-top: 18px; padding: 15px 17px; border-radius: 14px; font-size: 13px; }
+    .feedback.show { display: block; }
+    .feedback.good { background: var(--green-soft); color: #126747; border: 1px solid #c8eddd; }
+    .feedback.bad { background: var(--red-soft); color: #933b45; border: 1px solid #f5d1d4; }
+    .feedback strong { display: block; margin-bottom: 3px; }
+    .quiz-controls { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 23px; }
+    .quiz-controls .btn { min-width: 130px; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+    .quiz-result { display: none; padding: 42px 25px; text-align: center; }
+    .quiz-result.show { display: block; }
+    .result-medal { width: 66px; height: 66px; display: grid; place-items: center; margin: 0 auto 16px; border-radius: 21px; background: #edf2ff; color: var(--blue); font-size: 30px; }
+    .quiz-result h3 { margin: 0 0 7px; font-size: 27px; letter-spacing: -.04em; }
+    .quiz-result p { max-width: 480px; margin: 0 auto 20px; color: var(--muted); }
+    footer { padding: 23px 0 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
+    @media (max-width: 800px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+      .hero { padding-top: 43px; }
+      .hero-art { min-height: 290px; }
+      .terms { grid-template-columns: repeat(3, 1fr); }
+      .example-layout, .calculator { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 28px, 1120px); }
+      .nav { min-height: 64px; }
+      .brand { font-size: 13px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .hero { padding: 35px 0 25px; }
+      .hero p { font-size: 15px; }
+      .section { padding: 28px 0 35px; }
+      .section-head { display: block; }
+      .section-desc { margin-top: 10px; }
+      .formula-grid { grid-template-columns: 1fr; }
+      .terms { grid-template-columns: repeat(2, 1fr); }
+      .quiz-heading { align-items: flex-start; flex-direction: column; padding: 20px; }
+      .quiz-heading h2 { font-size: 22px; }
+      .quiz-body { padding: 20px; }
+      .answers { grid-template-columns: 1fr; }
+      .answer { min-height: 55px; }
+      .quiz-controls .btn { min-width: auto; padding: 11px 13px; }
+      .result-grid { grid-template-columns: 1fr; }
+      .result-box { min-height: 100px; }
+      .hero-art { min-height: 260px; }
+      .label-radius { left: 4%; bottom: 10%; }
+      .label-diameter { right: 3%; top: 10%; }
+    }
+
+
+    /* Enhanced visual layer */
+    body { overflow-x: hidden; }
+    .topbar { transition: box-shadow .25s ease, background .25s ease; }
+    .topbar.scrolled { box-shadow: 0 9px 28px rgba(31,59,112,.09); }
+    .hero-art { isolation: isolate; }
+    .hero-art::before { animation: orbitPulse 7s ease-in-out infinite; }
+    .hero-art::after { animation: orbitPulse 7s ease-in-out -3.5s infinite; }
+    .circle-diagram { animation: diagramFloat 5s ease-in-out infinite; }
+    .art-label { animation: labelFloat 4.5s ease-in-out infinite; }
+    .label-diameter { animation-delay: -2.1s; }
+    .formula-card, .term, .example-steps, .calc-input-card, .calc-result-card, .info-card {
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .formula-card:hover, .term:hover, .info-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 22px 48px rgba(31,59,112,.13);
+      border-color: #cbd9f4;
+    }
+    .btn { position: relative; overflow: hidden; }
+    .btn::after { content: ""; position: absolute; inset: 0; transform: translateX(-130%); background: linear-gradient(100deg, transparent, rgba(255,255,255,.24), transparent); transition: transform .6s ease; }
+    .btn:hover::after { transform: translateX(130%); }
+    .section { position: relative; }
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.75,.25,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .info-card { background: white; border: 1px solid var(--line); border-radius: 19px; padding: 22px; box-shadow: var(--shadow); }
+    .info-number { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: white; font-weight: 900; background: linear-gradient(135deg,var(--blue),var(--cyan)); box-shadow: 0 7px 16px rgba(53,104,232,.2); }
+    .info-card h3 { margin: 13px 0 7px; font-size: 17px; }
+    .info-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .info-card .mini-formula { display: inline-block; margin-top: 13px; padding: 7px 10px; border-radius: 9px; background: #f0f5ff; color: var(--blue-dark); font-size: 15px; font-weight: 850; }
+    .real-life { margin-top: 18px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; }
+    .real-life-main { padding: 23px 25px; border-radius: 20px; color: white; background: linear-gradient(130deg,#1d3d87,#3476db 65%,#16a6b6); box-shadow: 0 16px 34px rgba(38,86,170,.18); }
+    .real-life-main h3 { margin: 0 0 8px; font-size: 21px; }
+    .real-life-main p { margin: 0; color: #e6efff; font-size: 14px; }
+    .real-life-list { display: grid; gap: 9px; }
+    .real-life-item { display:flex; align-items:center; gap:11px; padding: 12px 14px; border:1px solid var(--line); background:white; border-radius:13px; font-size:13px; font-weight:700; }
+    .real-life-item span:first-child { font-size:20px; }
+    .physics-wrap { overflow:hidden; border:1px solid #dce6f7; border-radius:25px; background:linear-gradient(145deg,#101c38,#172d54 60%,#16445b); color:#f5f8ff; box-shadow:0 24px 60px rgba(14,35,76,.19); }
+    .physics-head { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; padding:25px 27px 18px; }
+    .physics-head .section-kicker { color:#81c9f4; }
+    .physics-head h2 { color:white; }
+    .physics-head p { color:#b8c9e4; max-width:500px; font-size:13px; margin:8px 0 0; }
+    .physics-badge { white-space:nowrap; padding:7px 11px; border:1px solid rgba(139,197,245,.25); background:rgba(108,166,225,.12); color:#a8d9ff; border-radius:999px; font-size:11px; font-weight:850; }
+    .physics-content { display:grid; grid-template-columns:1.25fr .75fr; gap:18px; padding:0 24px 24px; }
+    .physics-stage { position:relative; min-height:345px; overflow:hidden; border:1px solid rgba(157,192,232,.18); border-radius:18px; background:radial-gradient(circle at 50% 48%,rgba(49,111,180,.24),rgba(10,22,45,.45) 65%),linear-gradient(145deg,#142849,#0d1931); }
+    .physics-stage::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.18; background-image:linear-gradient(rgba(175,207,243,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(175,207,243,.22) 1px,transparent 1px); background-size:30px 30px; mask-image:linear-gradient(to bottom,black,transparent); }
+    #orbitCanvas { position:relative; z-index:1; width:100%; height:345px; display:block; }
+    .physics-controls { display:flex; flex-direction:column; gap:13px; }
+    .physics-control-card { padding:17px; border:1px solid rgba(157,192,232,.18); border-radius:16px; background:rgba(255,255,255,.055); }
+    .control-head { display:flex; justify-content:space-between; gap:10px; align-items:center; color:#d8e7fb; font-size:12px; font-weight:750; }
+    .control-value { color:#88d7f4; font-size:15px; font-weight:900; }
+    .physics-control-card input[type="range"] { width:100%; accent-color:#63c7ef; margin:14px 0 2px; cursor:pointer; }
+    .physics-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .physics-actions .btn { padding:10px 12px; font-size:12px; }
+    .physics-actions .btn-primary { background:#287fd0; box-shadow:none; }
+    .physics-actions .btn-secondary { color:#e8f3ff; background:rgba(255,255,255,.08); border-color:rgba(157,192,232,.22); }
+    .physics-stats { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .physics-stat { min-width:0; padding:12px; border-radius:13px; background:rgba(1,11,29,.32); border:1px solid rgba(157,192,232,.12); }
+    .physics-stat span { display:block; color:#a9bdd9; font-size:10px; font-weight:750; }
+    .physics-stat strong { display:block; margin-top:4px; color:#f5fbff; font-size:17px; overflow-wrap:anywhere; }
+    .physics-explain { margin:0 24px 24px; padding:14px 17px; border-radius:14px; border:1px solid rgba(118,200,238,.2); background:rgba(59,143,190,.1); color:#c6d9ef; font-size:12px; }
+    .physics-explain strong { color:#8fe0f7; }
+    .vector-toggle { display:flex; align-items:center; gap:8px; color:#c8d9ef; font-size:12px; cursor:pointer; }
+    .vector-toggle input { accent-color:#65d4f2; }
+    .physics-status { color:#9ab4d4; font-size:11px; text-align:center; }
+    @keyframes orbitPulse { 0%,100% { transform:scale(.96); opacity:.55; } 50% { transform:scale(1.04); opacity:1; } }
+    @keyframes diagramFloat { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(-8px) rotate(1deg); } }
+    @keyframes labelFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
+    @media (max-width: 900px) { .physics-content { grid-template-columns:1fr; } .physics-controls { display:grid; grid-template-columns:1fr 1fr; } .physics-stage { min-height:310px; } #orbitCanvas { height:310px; } .physics-actions,.physics-stats { grid-column:span 1; } }
+    @media (max-width: 800px) { .info-grid { grid-template-columns:1fr 1fr; } .real-life { grid-template-columns:1fr; } }
+    @media (max-width: 600px) { .info-grid { grid-template-columns:1fr; } .physics-head { flex-direction:column; padding:21px 19px 15px; } .physics-content { padding:0 13px 15px; } .physics-controls { display:flex; } .physics-stage { min-height:260px; } #orbitCanvas { height:260px; } .physics-explain { margin:0 13px 15px; } .physics-stats { grid-template-columns:1fr 1fr; } }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } .reveal { opacity:1; transform:none; } }
+
+
+/* Backend indicator: Java service when available, local browser calculation otherwise. */
+.backend-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.backend-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #d39a35;
+  box-shadow: 0 0 0 3px rgba(211,154,53,.13);
+}
+.backend-status[data-state="online"]::before {
+  background: #19a46f;
+  box-shadow: 0 0 0 3px rgba(25,164,111,.14);
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="shell nav">
+      <a class="brand" href="#top" aria-label="Home">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 12 19.8 12M12 12 12 3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
+        <span data-i18n="brand">МАТЕМАТИКА · КОЛО</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Navigation">
+          <a href="#formulas" data-i18n="navFormulas">Формули</a>
+          <a href="#calculator" data-i18n="navCalc">Калькулятор</a>
+          <a href="#quiz" data-i18n="navQuiz">Тест</a>
+        </nav>
+        <div class="lang-switch" aria-label="Language">
+          <button type="button" class="active" data-lang="hu">MAGYAR</button>
+          <button type="button" data-lang="uk">УКР</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero shell">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="eyebrow">ГЕОМЕТРІЯ · НАВЧАЛЬНИЙ МОДУЛЬ</span></div>
+          <h1 data-i18n="heroTitle">Довжина кола та площа круга</h1>
+          <p data-i18n="heroText">Розберись, як обчислювати довжину кола та площу круга, запам’ятай формули й перевір себе в тесті з трьома варіантами відповіді.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#formulas"><span data-i18n="startLearning">Почати навчання</span><span aria-hidden="true">→</span></a>
+            <a class="btn btn-secondary" href="#quiz" data-i18n="goTest">Перейти до тесту</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Circle diagram">
+          <span class="art-label label-radius" data-i18n="radiusLabel">r — радіус</span>
+          <span class="art-label label-diameter" data-i18n="diameterLabel">d — діаметр</span>
+          <svg class="circle-diagram" viewBox="0 0 300 260" role="img" aria-label="Circle with radius and diameter">
+            <defs>
+              <linearGradient id="disc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8ccff" stop-opacity=".72"/><stop offset="1" stop-color="#d8f4f4" stop-opacity=".72"/></linearGradient>
+            </defs>
+            <circle cx="150" cy="130" r="92" fill="url(#disc)" stroke="#3568e8" stroke-width="3.5"/>
+            <line x1="58" y1="130" x2="242" y2="130" stroke="#19a6b8" stroke-width="3" stroke-linecap="round"/>
+            <line x1="150" y1="130" x2="215.1" y2="65" stroke="#3568e8" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="150" cy="130" r="5" fill="#17233b"/>
+            <circle cx="215.1" cy="65" r="4" fill="#3568e8"/>
+            <text x="158" y="119" fill="#17233b" font-size="13" font-weight="700">O</text>
+            <text x="178" y="88" fill="#204fc9" font-size="15" font-weight="800">r</text>
+            <text x="145" y="151" fill="#147e8b" font-size="14" font-weight="800">d</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="formulas">
+      <div class="section-head">
+        <div><div class="section-kicker" data-i18n="section1Kicker">01 · ГОЛОВНЕ</div><h2 data-i18n="formulasTitle">Дві формули, які треба знати</h2></div>
+        <p class="section-desc" data-i18n="formulasDesc">Довжина кола — це довжина його межі. Площа круга показує, скільки місця займає фігура всередині цієї межі.</p>
+      </div>
+      <div class="formula-grid">
+        <article class="formula-card">
+          <div class="formula-top"><div class="formula-type"><span class="formula-icon">◯</span><span data-i18n="circTitle">Довжина кола</span></div><span class="formula-tag" data-i18n="lengthTag">ДОВЖИНА</span></div>
+          <div class="formula-equation"><span class="accent" data-symbol="length">L</span> = 2πr = πd</div>
+          <p data-i18n="circDesc">Щоб знайти довжину кола, помнож радіус на 2π або діаметр на π.</p>
+        </article>
+        <article class="formula-card">
+          <div class="formula-top"><div class="formula-type"><span class="formula-icon">◉</span><span data-i18n="areaTitle">Площа круга</span></div><span class="formula-tag" data-i18n="areaTag">ПЛОЩА</span></div>
+          <div class="formula-equation"><span class="accent" data-symbol="area">S</span> = πr<sup>2</sup></div>
+          <p data-i18n="areaDesc">Щоб знайти площу круга, піднеси радіус до квадрата й помнож на π.</p>
+        </article>
+      </div>
+      <div class="note"><span class="note-symbol">i</span><div data-i18n="piNote"><strong>Число π (пі)</strong> приблизно дорівнює 3,14. У відповідях можна залишати π — наприклад, 12π см.</div></div>
+      <div class="terms" aria-label="Key terms">
+        <div class="term"><div class="term-symbol">O</div><div class="term-name" data-i18n="termCenter">Центр</div><div class="term-sub" data-i18n="termCenterHu">középpont</div></div>
+        <div class="term"><div class="term-symbol">r</div><div class="term-name" data-i18n="termRadius">Радіус</div><div class="term-sub" data-i18n="termRadiusHu">sugár</div></div>
+        <div class="term"><div class="term-symbol">d</div><div class="term-name" data-i18n="termDiameter">Діаметр</div><div class="term-sub" data-i18n="termDiameterHu">átmérő</div></div>
+        <div class="term"><div class="term-symbol">π</div><div class="term-name" data-i18n="termPi">Число пі</div><div class="term-sub">π ≈ 3,14</div></div>
+        <div class="term"><div class="term-symbol">cm²</div><div class="term-name" data-i18n="termAreaUnit">Одиниці площі</div><div class="term-sub" data-i18n="termAreaUnitHu">területegység</div></div>
+      </div>
+    </section>
+
+    <section class="section shell" id="example">
+      <div class="section-head">
+        <div><div class="section-kicker" data-i18n="section2Kicker">02 · ПРИКЛАД</div><h2 data-i18n="exampleTitle">Подивімося на приклад</h2></div>
+        <p class="section-desc" data-i18n="exampleDesc">Маємо круг із радіусом 3 см. Знайдемо і довжину його кола, і площу круга.</p>
+      </div>
+      <div class="example-layout">
+        <div class="example-intro"><div class="small-label" data-i18n="givenLabel">ДАНО</div><h3 data-i18n="givenTitle">r = 3 см</h3><p data-i18n="givenText">Потрібно обчислити довжину кола та площу круга. Використаємо π ≈ 3,14.</p></div>
+        <div class="example-steps">
+          <div class="step"><span class="step-num">1</span><div><div class="step-title" data-i18n="step1Title">Довжина кола</div><div class="step-math" id="stepMathCirc">L = 2πr = 2 · π · 3 = <strong>6π см ≈ 18,84 см</strong></div></div></div>
+          <div class="step"><span class="step-num">2</span><div><div class="step-title" data-i18n="step2Title">Площа круга</div><div class="step-math" id="stepMathArea">S = πr² = π · 3² = <strong>9π см² ≈ 28,26 см²</strong></div></div></div>
+          <div class="step"><span class="step-num">3</span><div><div class="step-title" data-i18n="step3Title">Не забудь про одиниці!</div><div class="step-math" data-i18n="step3Math">Довжина — см, площа — см². Це різні величини.</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="calculator">
+      <div class="section-head">
+        <div><div class="section-kicker" data-i18n="section3Kicker">03 · СПРОБУЙ САМ</div><h2 data-i18n="calcTitle">Калькулятор круга</h2></div>
+        <p class="section-desc" data-i18n="calcDesc">Введи радіус — калькулятор одразу покаже довжину кола та площу круга.</p>
+      </div>
+      <div class="calculator">
+        <div class="calc-input-card">
+          <label for="radiusInput" data-i18n="radiusInputLabel">Радіус (r)</label>
+          <div class="input-wrap"><input id="radiusInput" type="number" min="0" step="any" value="5" inputmode="decimal" /><span class="input-unit" id="inputUnit">см</span></div>
+          <p class="calc-hint" data-i18n="calcHint">Введи додатне число. Для обчислень використовується π ≈ 3,14.</p>
+        </div>
+        <div class="calc-result-card">
+          <div class="result-grid">
+            <div class="result-box"><div class="result-label" data-i18n="calcCirc">Довжина кола</div><div class="result-number" id="circResult">31,40 cm</div><div class="result-exact" id="circExact">10π cm</div></div>
+            <div class="result-box"><div class="result-label" data-i18n="calcArea">Площа круга</div><div class="result-number" id="areaResult">78,50 cm²</div><div class="result-exact" id="areaExact">25π cm²</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="backend-status" id="backendStatus" role="status" aria-live="polite" data-state="local">
+        Minden számítás közvetlenül a böngészőben fut — nincs szükség szerverre.
+      </div>
+    </section>
+
+
+    <section class="section shell" id="deeper">
+      <div class="section-head">
+        <div><div class="section-kicker" data-i18n="section5Kicker">05 · MÉLYEBBEN</div><h2 data-i18n="deeperTitle">Miért ezek a képletek?</h2></div>
+        <p class="section-desc" data-i18n="deeperDesc">A képletek nem varázslatok: néhány egyszerű geometriai kapcsolatból következnek.</p>
+      </div>
+      <div class="info-grid">
+        <article class="info-card reveal"><span class="info-number">1</span><h3 data-i18n="derive1Title">Átmérő és sugár</h3><p data-i18n="derive1Text">Az átmérő a kör középpontján halad át, és két sugárból áll. Ezért az átmérő a sugár kétszerese.</p><span class="mini-formula">d = 2r</span></article>
+        <article class="info-card reveal"><span class="info-number">2</span><h3 data-i18n="derive2Title">A π állandó</h3><p data-i18n="derive2Text">Bármely körvonal hosszát elosztva az átmérővel ugyanazt az arányt kapjuk: π-t.</p><span class="mini-formula">π = K / d</span></article>
+        <article class="info-card reveal"><span class="info-number">3</span><h3 data-i18n="derive3Title">A körlap területe</h3><p data-i18n="derive3Text">A körlap sok keskeny körcikkre osztható. Ezeket váltakozva elrendezve közelítőleg r magasságú és πr alapú alakzatot kapunk.</p><span class="mini-formula">T = πr · r = πr²</span></article>
+      </div>
+      <div class="real-life">
+        <div class="real-life-main"><h3 data-i18n="realLifeTitle">Hol találkozol ezzel a hétköznapokban?</h3><p data-i18n="realLifeText">A körök nem csak a füzetben léteznek. A kerék, a pizza, egy kör alakú kert vagy egy óra mind jó példa arra, hol használhatod ezeket a számításokat.</p></div>
+        <div class="real-life-list">
+          <div class="real-life-item"><span>🚲</span><span data-i18n="life1">Kerék: mekkora utat tesz meg egy teljes fordulattal?</span></div>
+          <div class="real-life-item"><span>🍕</span><span data-i18n="life2">Pizza: mekkora a teljes felület, amit elfoglal?</span></div>
+          <div class="real-life-item"><span>🌳</span><span data-i18n="life3">Kör alakú kert: mennyi kerítés és fűmag szükséges?</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="physics">
+      <div class="section-head">
+        <div><div class="section-kicker" data-i18n="section6Kicker">06 · FIZIKA A GYAKORLATBAN</div><h2 data-i18n="physicsTitle">Körmozgás-labor</h2></div>
+        <p class="section-desc" data-i18n="physicsDesc">Állítsd be a sugár és a sebesség értékét, majd figyeld meg, hogyan mozog a test egy körpályán.</p>
+      </div>
+      <div class="physics-wrap reveal">
+        <div class="physics-head"><div><div class="section-kicker" data-i18n="labLabel">INTERAKTÍV SZIMULÁCIÓ</div><h2 data-i18n="labTitle">Egy test egyenletes körmozgása</h2><p data-i18n="labText">A kék pont egy körpályán halad. A narancssárga nyíl a sebesség, a piros nyíl a középpont felé mutató centripetális gyorsulás irányát jelzi.</p></div><span class="physics-badge" data-i18n="liveBadge">LIVE · 2D MODELL</span></div>
+        <div class="physics-content">
+          <div class="physics-stage"><canvas id="orbitCanvas" aria-label="Körmozgás animációja"></canvas></div>
+          <div class="physics-controls">
+            <div class="physics-control-card"><div class="control-head"><label for="orbitRadius" data-i18n="orbitRadiusLabel">Pálya sugara</label><strong class="control-value"><span id="orbitRadiusValue">3.0</span> m</strong></div><input id="orbitRadius" type="range" min="1" max="8" step="0.5" value="3" /></div>
+            <div class="physics-control-card"><div class="control-head"><label for="orbitSpeed" data-i18n="orbitSpeedLabel">Sebesség</label><strong class="control-value"><span id="orbitSpeedValue">4.0</span> m/s</strong></div><input id="orbitSpeed" type="range" min="1" max="12" step="0.5" value="4" /></div>
+            <div class="physics-control-card"><div class="physics-actions"><button class="btn btn-primary" id="orbitToggle" type="button" data-i18n="pauseOrbit">Szünet</button><button class="btn btn-secondary" id="orbitReset" type="button" data-i18n="resetOrbit">Újraindítás</button></div><label class="vector-toggle"><input type="checkbox" id="showVectors" checked /><span data-i18n="showVectors">Sebesség- és gyorsulásvektorok mutatása</span></label><div class="physics-status" id="orbitStatus" data-i18n="orbitRunning">A szimuláció fut</div></div>
+            <div class="physics-stats">
+              <div class="physics-stat"><span data-i18n="periodLabel">Keringési idő (P)</span><strong id="periodValue">4.71 s</strong></div>
+              <div class="physics-stat"><span data-i18n="centripetalLabel">Centripetális gyorsulás</span><strong id="accelValue">5.33 m/s²</strong></div>
+              <div class="physics-stat"><span data-i18n="omegaLabel">Szögsebesség (ω)</span><strong id="omegaValue">1.33 rad/s</strong></div>
+              <div class="physics-stat"><span data-i18n="distanceLabel">Megtett út</span><strong id="distanceValue">0.0 m</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="physics-explain"><strong data-i18n="physicsFormulaTitle">Fizikai összefüggések:</strong> <span data-i18n="physicsFormulaText">P = 2πr / v · ω = v / r · aₖ = v² / r. A sebesség nagysága állandó lehet, de az iránya folyamatosan változik, ezért gyorsulás is fellép.</span></div>
+      </div>
+    </section>
+
+    <section class="quiz-section shell" id="quiz">
+      <div class="section-head">
+        <div><div class="section-kicker" data-i18n="section4Kicker">04 · ПЕРЕВІР СЕБЕ</div><h2 data-i18n="quizTitle">Тест: формули та задачі</h2></div>
+        <p class="section-desc" data-i18n="quizDesc">10 запитань. У кожному — три варіанти, але правильний лише один. Обирай відповідь і дивись пояснення.</p>
+      </div>
+      <div class="quiz-wrap">
+        <div class="quiz-heading">
+          <div><div class="section-kicker" data-i18n="practiceLabel">ПРАКТИКА</div><h2 data-i18n="challengeTitle">Перевір, чи засвоїв тему</h2></div>
+          <div class="quiz-meta"><span id="questionCount">1 / 10</span><span class="score-pill"><span data-i18n="scoreLabel">Рахунок:</span> <span id="score">0</span></span></div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="quiz-body" id="quizBody">
+          <div class="question-top"><span class="question-tag" id="questionTag">Формула</span><span id="questionSmall">Питання 1</span></div>
+          <div class="question" id="questionText">Яка формула дає довжину кола, якщо відомий радіус?</div>
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+          <div class="quiz-controls"><button class="btn btn-secondary" id="restartBtn" type="button" data-i18n="restart">Почати спочатку</button><button class="btn btn-primary" id="nextBtn" type="button" disabled><span data-i18n="next">Наступне</span><span aria-hidden="true">→</span></button></div>
+        </div>
+        <div class="quiz-result" id="quizResult">
+          <div class="result-medal">✦</div>
+          <h3 id="resultTitle">Тест завершено!</h3>
+          <p id="resultText"></p>
+          <button class="btn btn-primary" id="againBtn" type="button" data-i18n="tryAgain">Пройти ще раз</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="shell footer-inner"><span data-i18n="footerText">Навчальний матеріал з геометрії · Довжина кола та площа круга</span><span>π ≈ 3,14</span></div></footer>
+
+<script>
+const translations = {
+      uk: {
+        brand:'МАТЕМАТИКА · КОЛО', navFormulas:'Формули', navCalc:'Калькулятор', navQuiz:'Тест', eyebrow:'ГЕОМЕТРІЯ · НАВЧАЛЬНИЙ МОДУЛЬ',
+        heroTitle:'Довжина кола та площа круга', heroText:'Розберись, як обчислювати довжину кола та площу круга, запам’ятай формули й перевір себе в тесті з трьома варіантами відповіді.', startLearning:'Почати навчання', goTest:'Перейти до тесту', radiusLabel:'r — радіус', diameterLabel:'d — діаметр',
+        section1Kicker:'01 · ГОЛОВНЕ', formulasTitle:'Дві формули, які треба знати', formulasDesc:'Довжина кола — це довжина його межі. Площа круга показує, скільки місця займає фігура всередині цієї межі.', circTitle:'Довжина кола', lengthTag:'ДОВЖИНА', circDesc:'Щоб знайти довжину кола, помнож радіус на 2π або діаметр на π.', areaTitle:'Площа круга', areaTag:'ПЛОЩА', areaDesc:'Щоб знайти площу круга, піднеси радіус до квадрата й помнож на π.', piNote:'<strong>Число π (пі)</strong> приблизно дорівнює 3,14. У відповідях можна залишати π — наприклад, 12π см.',
+        termCenter:'Центр', termCenterHu:'középpont', termRadius:'Радіус', termRadiusHu:'sugár', termDiameter:'Діаметр', termDiameterHu:'átmérő', termPi:'Число пі', termAreaUnit:'Одиниці площі', termAreaUnitHu:'területegység',
+        section2Kicker:'02 · ПРИКЛАД', exampleTitle:'Подивімося на приклад', exampleDesc:'Маємо круг із радіусом 3 см. Знайдемо і довжину його кола, і площу круга.', givenLabel:'ДАНО', givenTitle:'r = 3 см', givenText:'Потрібно обчислити довжину кола та площу круга. Використаємо π ≈ 3,14.', step1Title:'Довжина кола', step2Title:'Площа круга', step3Title:'Не забудь про одиниці!', step3Math:'Довжина — см, площа — см². Це різні величини.',
+        section3Kicker:'03 · СПРОБУЙ САМ', calcTitle:'Калькулятор круга', calcDesc:'Введи радіус — калькулятор одразу покаже довжину кола та площу круга.', radiusInputLabel:'Радіус (r)', calcHint:'Введи додатне число. Для обчислень використовується π ≈ 3,14.', calcCirc:'Довжина кола', calcArea:'Площа круга',
+        section4Kicker:'04 · ПЕРЕВІР СЕБЕ', quizTitle:'Тест: формули та задачі', quizDesc:'10 запитань. У кожному — три варіанти, але правильний лише один. Обирай відповідь і дивись пояснення.', practiceLabel:'ПРАКТИКА', challengeTitle:'Перевір, чи засвоїв тему', scoreLabel:'Рахунок:', restart:'Почати спочатку', next:'Наступне', tryAgain:'Пройти ще раз',
+        question:'Питання', formulaTag:'Формула', taskTag:'Задача', correct:'Правильно!', incorrect:'Не зовсім. Правильна відповідь:', finalTitle:'Тест завершено!', resultExcellent:'Чудова робота! Ти добре засвоїв тему.', resultGood:'Непогано! Переглянь пояснення до помилок і спробуй ще раз.', resultTry:'Варто ще раз повторити формули та приклади — у тебе все вийде!', finalScore:'Твій результат: {score} із {total}.', footerText:'Навчальний матеріал з геометрії · Довжина кола та площа круга', invalidRadius:'Введи радіус більше нуля.',
+
+        section5Kicker:'05 · ГЛИБШЕ', deeperTitle:'Звідки беруться ці формули?', deeperDesc:'Формули не магічні — вони випливають із кількох простих геометричних співвідношень.',
+        derive1Title:'Діаметр і радіус', derive1Text:'Діаметр проходить через центр кола та складається з двох радіусів. Тому діаметр удвічі більший за радіус.',
+        derive2Title:'Стала π', derive2Text:'Якщо довжину будь-якого кола поділити на його діаметр, завжди отримаємо однакове число — π.',
+        derive3Title:'Площа круга', derive3Text:'Круг можна поділити на багато вузьких секторів. Якщо розташувати їх почергово, отримаємо фігуру, схожу на прямокутник із висотою r та основою πr.',
+        realLifeTitle:'Де це трапляється в житті?', realLifeText:'Кола є не лише в підручнику. Колесо, піца, круглий сад або годинник — приклади, де можна застосувати ці обчислення.',
+        life1:'Колесо: який шлях воно проходить за один повний оберт?', life2:'Піца: яку загальну площу вона займає?', life3:'Круглий сад: скільки потрібно огорожі та насіння трави?',
+        section6Kicker:'06 · ФІЗИКА НА ПРАКТИЦІ', physicsTitle:'Лабораторія руху по колу', physicsDesc:'Налаштуй радіус і швидкість та спостерігай, як тіло рухається по круговій траєкторії.',
+        labLabel:'ІНТЕРАКТИВНА СИМУЛЯЦІЯ', labTitle:'Рівномірний рух по колу', labText:'Синя точка рухається по круговій траєкторії. Помаранчева стрілка показує швидкість, а червона — напрям доцентрового прискорення, спрямованого до центра.', liveBadge:'LIVE · 2D МОДЕЛЬ',
+        orbitRadiusLabel:'Радіус траєкторії', orbitSpeedLabel:'Швидкість', pauseOrbit:'Пауза', playOrbit:'Продовжити', resetOrbit:'Спочатку', showVectors:'Показувати вектори швидкості та прискорення', orbitRunning:'Симуляція працює', orbitPaused:'Симуляцію призупинено',
+        periodLabel:'Період обертання (T)', centripetalLabel:'Доцентрове прискорення', omegaLabel:'Кутова швидкість (ω)', distanceLabel:'Пройдений шлях', physicsFormulaTitle:'Фізичні формули:', physicsFormulaText:'T = 2πr / v · ω = v / r · a = v² / r. Модуль швидкості може бути сталим, але її напрям постійно змінюється, тому виникає прискорення.',
+        questions:[
+          {tag:'formula',q:'Яка формула дає довжину кола, якщо відомий радіус?',a:['L = 2πr','L = πr²','L = π + r'],c:0,e:'Довжина кола обчислюється за формулою L = 2πr. Також можна використати діаметр: L = πd.'},
+          {tag:'task',q:'Радіус круга дорівнює 5 см. Чому дорівнює довжина кола?',a:['5π см','10π см','25π см'],c:1,e:'L = 2πr = 2 · π · 5 = 10π см.'},
+          {tag:'formula',q:'Яка формула використовується для обчислення площі круга?',a:['S = 2πr','S = πd','S = πr²'],c:2,e:'Площа круга дорівнює π, помноженому на квадрат радіуса: S = πr².'},
+          {tag:'task',q:'Діаметр кола — 12 см. Знайди його довжину.',a:['6π см','12π см','24π см'],c:1,e:'L = πd. Отже, L = π · 12 = 12π см.'},
+          {tag:'task',q:'Радіус круга — 4 см. Яка його площа?',a:['8π см²','12π см²','16π см²'],c:2,e:'S = πr² = π · 4² = 16π см².'},
+          {tag:'formula',q:'Як знайти радіус, якщо відомий діаметр d?',a:['r = d · 2','r = d / 2','r = d²'],c:1,e:'Діаметр складається з двох радіусів, тому r = d / 2.'},
+          {tag:'task',q:'Довжина кола дорівнює 18π см. Який його радіус?',a:['9 см','18 см','36 см'],c:0,e:'L = 2πr. Маємо 18π = 2πr, звідси r = 9 см.'},
+          {tag:'task',q:'Радіус круга збільшили у 2 рази. У скільки разів збільшилася площа?',a:['У 2 рази','У 4 рази','У 8 разів'],c:1,e:'Площа залежить від квадрата радіуса: π · (2r)² = 4πr². Отже, площа збільшиться у 4 рази.'},
+          {tag:'task',q:'Довжина кола дорівнює 8π см. Чому дорівнює діаметр?',a:['4 см','8 см','16 см'],c:1,e:'L = πd. Якщо L = 8π, то πd = 8π, отже d = 8 см.'},
+          {tag:'task',q:'Радіус круга — 6 см. Обчисли його площу.',a:['12π см²','30π см²','36π см²'],c:2,e:'S = πr² = π · 6² = 36π см².'}
+        ]
+      },
+      hu: {
+        brand:'MATEMATIKA · KÖR', navFormulas:'Képletek', navCalc:'Kalkulátor', navQuiz:'Teszt', eyebrow:'GEOMETRIA · TANULÁSI MODUL',
+        heroTitle:'A körvonal hossza és a körlap területe', heroText:'Tanuld meg kiszámítani a körvonal hosszát és a körlap területét, jegyezd meg a képleteket, majd ellenőrizd a tudásodat a háromválaszos tesztben.', startLearning:'Tanulás kezdése', goTest:'Ugrás a teszthez', radiusLabel:'r — sugár', diameterLabel:'d — átmérő',
+        section1Kicker:'01 · ALAPOK', formulasTitle:'Két fontos képlet', formulasDesc:'A körvonal hossza a kör határvonalának hossza. A körlap területe megmutatja, mekkora síkidomot foglal el a körvonal által határolt rész.', circTitle:'A körvonal hossza', lengthTag:'HOSSZ', circDesc:'A körvonal hosszát úgy kapjuk meg, hogy a sugarat megszorozzuk 2π-vel, vagy az átmérőt π-vel.', areaTitle:'A körlap területe', areaTag:'TERÜLET', areaDesc:'A körlap területéhez emeld négyzetre a sugarat, majd szorozd meg π-vel.', piNote:'<strong>A π (pi) szám</strong> értéke megközelítőleg 3,14. A válaszban a π is szerepelhet, például: 12π cm.',
+        termCenter:'Középpont', termCenterHu:'középpont', termRadius:'Sugár', termRadiusHu:'sugár', termDiameter:'Átmérő', termDiameterHu:'átmérő', termPi:'Pí szám', termAreaUnit:'Területegység', termAreaUnitHu:'területegység',
+        section2Kicker:'02 · PÉLDA', exampleTitle:'Nézzünk egy példát!', exampleDesc:'Egy kör sugara 3 cm. Számítsuk ki a körvonal hosszát és a körlap területét!', givenLabel:'ADOTT', givenTitle:'r = 3 cm', givenText:'Számítsuk ki a körvonal hosszát és a körlap területét! Használjuk a π ≈ 3,14 közelítést.', step1Title:'A körvonal hossza', step2Title:'A körlap területe', step3Title:'Figyelj a mértékegységekre!', step3Math:'A hosszúság mértékegysége cm, a területé cm². Két különböző mennyiségről van szó.',
+        section3Kicker:'03 · PRÓBÁLD KI', calcTitle:'Kör-kalkulátor', calcDesc:'Add meg a sugarat, és a kalkulátor azonnal kiszámítja a körvonal hosszát és a körlap területét.', radiusInputLabel:'Sugár (r)', calcHint:'Adj meg egy pozitív számot. A számítás π ≈ 3,14 értékkel történik.', calcCirc:'A körvonal hossza', calcArea:'A körlap területe',
+        section4Kicker:'04 · ELLENŐRIZD A TUDÁSOD', quizTitle:'Teszt: képletek és feladatok', quizDesc:'10 kérdés. Mindegyiknél három válaszlehetőség van, de csak egy helyes. Válassz, majd olvasd el a magyarázatot!', practiceLabel:'GYAKORLÁS', challengeTitle:'Lássuk, mennyire értetted meg!', scoreLabel:'Pontszám:', restart:'Újrakezdés', next:'Következő', tryAgain:'Újra kitöltöm',
+        question:'Kérdés', formulaTag:'Képlet', taskTag:'Feladat', correct:'Helyes!', incorrect:'Nem egészen. A helyes válasz:', finalTitle:'A teszt véget ért!', resultExcellent:'Nagyszerű munka! Jól elsajátítottad az anyagot.', resultGood:'Szép munka! Nézd át a hibás válaszok magyarázatát, és próbáld újra.', resultTry:'Érdemes még egyszer átismételni a képleteket és a példákat. Menni fog!', finalScore:'Eredményed: {score} / {total}.', footerText:'Geometriai tananyag · A körvonal hossza és a körlap területe', invalidRadius:'Adj meg nullánál nagyobb sugarat.',
+
+        section5Kicker:'05 · MÉLYEBBEN', deeperTitle:'Honnan származnak ezek a képletek?', deeperDesc:'A képletek nem varázslatok: néhány egyszerű geometriai kapcsolatból következnek.',
+        derive1Title:'Átmérő és sugár', derive1Text:'Az átmérő a kör középpontján halad át, és két sugárból áll. Ezért az átmérő a sugár kétszerese.',
+        derive2Title:'A π állandó', derive2Text:'Bármely körvonal hosszát elosztva az átmérővel ugyanazt az arányt kapjuk: π-t.',
+        derive3Title:'A körlap területe', derive3Text:'A körlap sok keskeny körcikkre osztható. Ezeket váltakozva elrendezve közelítőleg r magasságú és πr alapú alakzatot kapunk.',
+        realLifeTitle:'Hol találkozol ezzel a hétköznapokban?', realLifeText:'A körök nem csak a füzetben léteznek. A kerék, a pizza, egy kör alakú kert vagy egy óra mind jó példa arra, hol használhatod ezeket a számításokat.',
+        life1:'Kerék: mekkora utat tesz meg egy teljes fordulattal?', life2:'Pizza: mekkora a teljes felület, amit elfoglal?', life3:'Kör alakú kert: mennyi kerítés és fűmag szükséges?',
+        section6Kicker:'06 · FIZIKA A GYAKORLATBAN', physicsTitle:'Körmozgás-labor', physicsDesc:'Állítsd be a sugár és a sebesség értékét, majd figyeld meg, hogyan mozog a test egy körpályán.',
+        labLabel:'INTERAKTÍV SZIMULÁCIÓ', labTitle:'Egy test egyenletes körmozgása', labText:'A kék pont egy körpályán halad. A narancssárga nyíl a sebesség, a piros nyíl a középpont felé mutató centripetális gyorsulás irányát jelzi.', liveBadge:'LIVE · 2D MODELL',
+        orbitRadiusLabel:'A pálya sugara', orbitSpeedLabel:'Sebesség', pauseOrbit:'Szünet', playOrbit:'Folytatás', resetOrbit:'Újraindítás', showVectors:'Sebesség- és gyorsulásvektorok mutatása', orbitRunning:'A szimuláció fut', orbitPaused:'A szimuláció szünetel',
+        periodLabel:'Keringési idő (T)', centripetalLabel:'Centripetális gyorsulás', omegaLabel:'Szögsebesség (ω)', distanceLabel:'Megtett út', physicsFormulaTitle:'Fizikai összefüggések:', physicsFormulaText:'T = 2πr / v · ω = v / r · a = v² / r. A sebesség nagysága állandó lehet, de az iránya folyamatosan változik, ezért gyorsulás is fellép.',
+        questions:[
+          {tag:'formula',q:'Melyik képlettel számítható ki a körvonal hossza, ha a sugár ismert?',a:['K = 2πr','K = πr²','K = π + r'],c:0,e:'A körvonal hossza K = 2πr képlettel számítható. Az átmérő segítségével: K = πd.'},
+          {tag:'task',q:'A kör sugara 5 cm. Mekkora a körvonal hossza?',a:['5π cm','10π cm','25π cm'],c:1,e:'K = 2πr = 2 · π · 5 = 10π cm.'},
+          {tag:'formula',q:'Melyik képlettel számítjuk ki a körlap területét?',a:['T = 2πr','T = πd','T = πr²'],c:2,e:'A körlap területe a sugár négyzetének és π-nek a szorzata: T = πr².'},
+          {tag:'task',q:'A kör átmérője 12 cm. Mennyi a körvonal hossza?',a:['6π cm','12π cm','24π cm'],c:1,e:'K = πd. Tehát K = π · 12 = 12π cm.'},
+          {tag:'task',q:'A kör sugara 4 cm. Mekkora a körlap területe?',a:['8π cm²','12π cm²','16π cm²'],c:2,e:'T = πr² = π · 4² = 16π cm².'},
+          {tag:'formula',q:'Hogyan számítjuk ki a sugarat, ha az átmérő ismert?',a:['r = d · 2','r = d / 2','r = d²'],c:1,e:'Az átmérő két sugárból áll, ezért r = d / 2.'},
+          {tag:'task',q:'A körvonal hossza 18π cm. Mekkora a kör sugara?',a:['9 cm','18 cm','36 cm'],c:0,e:'K = 2πr. Mivel 18π = 2πr, ezért r = 9 cm.'},
+          {tag:'task',q:'A kör sugarát kétszeresére növeljük. Hányszorosára nő a területe?',a:['2-szeresére','4-szeresére','8-szorosára'],c:1,e:'A terület a sugár négyzetével arányos: π · (2r)² = 4πr². A terület tehát négyszeresére nő.'},
+          {tag:'task',q:'A körvonal hossza 8π cm. Mekkora az átmérő?',a:['4 cm','8 cm','16 cm'],c:1,e:'K = πd. Ha K = 8π, akkor πd = 8π, tehát d = 8 cm.'},
+          {tag:'task',q:'A kör sugara 6 cm. Számítsd ki a körlap területét!',a:['12π cm²','30π cm²','36π cm²'],c:2,e:'T = πr² = π · 6² = 36π cm².'}
+        ]
+      }
+    };
+
+    let currentLang = 'hu';
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+    let quizFinished = false;
+    let answersGiven = Array(translations.uk.questions.length).fill(null);
+    const $ = (id) => document.getElementById(id);
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === 'uk' ? 'uk' : 'hu';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        const value = translations[lang][key];
+        if (value !== undefined) el.innerHTML = value;
+      });
+      document.querySelectorAll('[data-lang]').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+      document.querySelector('[data-symbol="length"]').textContent = lang === 'uk' ? 'L' : 'K';
+      document.querySelector('[data-symbol="area"]').textContent = lang === 'uk' ? 'S' : 'T';
+      $('inputUnit').textContent = lang === 'uk' ? 'см' : 'cm';
+      $('stepMathCirc').innerHTML = lang === 'uk'
+        ? 'L = 2πr = 2 · π · 3 = <strong>6π см ≈ 18,84 см</strong>'
+        : 'K = 2πr = 2 · π · 3 = <strong>6π cm ≈ 18,84 cm</strong>';
+      $('stepMathArea').innerHTML = lang === 'uk'
+        ? 'S = πr² = π · 3² = <strong>9π см² ≈ 28,26 см²</strong>'
+        : 'T = πr² = π · 3² = <strong>9π cm² ≈ 28,26 cm²</strong>';
+      if (quizFinished) showResult();
+      else renderQuestion();
+      updateCalculator();
+    }
+
+    document.querySelectorAll('[data-lang]').forEach(btn => btn.addEventListener('click', () => setLanguage(btn.dataset.lang)));
+
+    function renderQuestion() {
+      const data = translations[currentLang];
+      const q = data.questions[currentQuestion];
+      answered = answersGiven[currentQuestion] !== null;
+      $('quizBody').style.display = 'block';
+      $('quizResult').classList.remove('show');
+      $('questionCount').textContent = `${currentQuestion + 1} / ${data.questions.length}`;
+      $('questionSmall').textContent = `${data.question} ${currentQuestion + 1}`;
+      $('questionText').textContent = q.q;
+      $('questionTag').textContent = q.tag === 'formula' ? data.formulaTag : data.taskTag;
+      score = answersGiven.reduce((total, choice, index) => total + (choice !== null && choice === data.questions[index].c ? 1 : 0), 0);
+      $('score').textContent = score;
+      $('progressFill').style.width = `${(currentQuestion / data.questions.length) * 100}%`;
+      $('feedback').className = 'feedback';
+      $('feedback').innerHTML = '';
+      $('nextBtn').disabled = true;
+      $('nextBtn').querySelector('[data-i18n="next"]').textContent = currentQuestion === data.questions.length - 1 ? (currentLang === 'uk' ? 'Результат' : 'Eredmény') : data.next;
+      const answers = $('answers');
+      answers.innerHTML = '';
+      q.a.forEach((answer, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'answer';
+        button.innerHTML = `<span class="answer-letter">${String.fromCharCode(65 + index)}</span><span>${answer}</span>`;
+        button.addEventListener('click', () => chooseAnswer(index));
+        answers.appendChild(button);
+      });
+      if (answered) {
+        const selected = answersGiven[currentQuestion];
+        [...answers.querySelectorAll('button')].forEach((button, i) => {
+          button.disabled = true;
+          if (i === q.c) button.classList.add('correct');
+          else if (i === selected) button.classList.add('wrong');
+        });
+        const wasCorrect = selected === q.c;
+        const feedback = $('feedback');
+        feedback.className = `feedback show ${wasCorrect ? 'good' : 'bad'}`;
+        feedback.innerHTML = `<strong>${wasCorrect ? data.correct : data.incorrect}</strong>${wasCorrect ? '' : q.a[q.c] + ' · '}${q.e}`;
+        $('nextBtn').disabled = false;
+      }
+    }
+
+    function chooseAnswer(index) {
+      if (answered) return;
+      answered = true;
+      answersGiven[currentQuestion] = index;
+      const data = translations[currentLang];
+      const q = data.questions[currentQuestion];
+      const buttons = [...$('answers').querySelectorAll('button')];
+      buttons.forEach((button, i) => {
+        button.disabled = true;
+        if (i === q.c) button.classList.add('correct');
+        else if (i === index) button.classList.add('wrong');
+      });
+      const correct = index === q.c;
+      score = answersGiven.reduce((total, choice, questionIndex) => total + (choice !== null && choice === data.questions[questionIndex].c ? 1 : 0), 0);
+      $('score').textContent = score;
+      const feedback = $('feedback');
+      feedback.className = `feedback show ${correct ? 'good' : 'bad'}`;
+      feedback.innerHTML = `<strong>${correct ? data.correct : data.incorrect}</strong>${correct ? '' : q.a[q.c] + ' · '}${q.e}`;
+      $('nextBtn').disabled = false;
+    }
+
+    $('nextBtn').addEventListener('click', () => {
+      const total = translations[currentLang].questions.length;
+      if (!answered) return;
+      if (currentQuestion < total - 1) {
+        currentQuestion++;
+        renderQuestion();
+      } else showResult();
+    });
+
+    function showResult() {
+      quizFinished = true;
+      const data = translations[currentLang];
+      $('quizBody').style.display = 'none';
+      $('quizResult').classList.add('show');
+      $('progressFill').style.width = '100%';
+      $('resultTitle').textContent = data.finalTitle;
+      const message = score >= 8 ? data.resultExcellent : score >= 5 ? data.resultGood : data.resultTry;
+      $('resultText').textContent = data.finalScore.replace('{score}', score).replace('{total}', data.questions.length) + ' ' + message;
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      quizFinished = false;
+      answersGiven = Array(translations.uk.questions.length).fill(null);
+      renderQuestion();
+    }
+    $('restartBtn').addEventListener('click', restartQuiz);
+    $('againBtn').addEventListener('click', restartQuiz);
+
+    function formatNumber(number) {
+      return new Intl.NumberFormat(currentLang === 'uk' ? 'uk-UA' : 'hu-HU', { maximumFractionDigits: 2 }).format(number);
+    }
+    function cleanFactor(value) {
+      return formatNumber(value).replace(/\s/g, '');
+    }
+    function updateBackendStatus() {
+      const status = $('backendStatus');
+      if (!status) return;
+      status.dataset.state = 'local';
+      status.textContent = currentLang === 'uk'
+        ? 'Усі обчислення працюють прямо у браузері — сервер не потрібен.'
+        : 'Minden számítás közvetlenül a böngészőben fut — nincs szükség szerverre.';
+    }
+
+    function updateCalculator() {
+      const radius = Number($('radiusInput').value);
+      if (!Number.isFinite(radius) || radius <= 0) {
+        $('circResult').textContent = translations[currentLang].invalidRadius;
+        $('areaResult').textContent = '—';
+        $('circExact').textContent = '';
+        $('areaExact').textContent = '';
+        updateBackendStatus();
+        return;
+      }
+
+      // All geometry calculations run locally in JavaScript, so GitHub Pages works
+      // with this single HTML file and does not need a Java server or API.
+      const circumference = 2 * Math.PI * radius;
+      const area = Math.PI * radius * radius;
+      const lengthUnit = currentLang === 'uk' ? 'см' : 'cm';
+      const areaUnit = currentLang === 'uk' ? 'см²' : 'cm²';
+
+      $('circResult').textContent = `${formatNumber(circumference)} ${lengthUnit}`;
+      $('areaResult').textContent = `${formatNumber(area)} ${areaUnit}`;
+      $('circExact').textContent = `${cleanFactor(2 * radius)}π ${lengthUnit}`;
+      $('areaExact').textContent = `${cleanFactor(radius * radius)}π ${areaUnit}`;
+      updateBackendStatus();
+    }
+    $('radiusInput').addEventListener('input', updateCalculator);
+
+    // Circular-motion physics model
+    const orbitCanvas = $('orbitCanvas');
+    const orbitCtx = orbitCanvas.getContext('2d');
+    let orbitRadius = 3;
+    let orbitSpeed = 4;
+    let orbitAngle = -Math.PI / 2;
+    let orbitDistance = 0;
+    let orbitRunning = true;
+    let showVectors = true;
+    let lastFrame = 0;
+    let trail = [];
+
+    function resizeOrbitCanvas() {
+      const rect = orbitCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      orbitCanvas.width = Math.max(1, Math.round(rect.width * dpr));
+      orbitCanvas.height = Math.max(1, Math.round(rect.height * dpr));
+      orbitCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawOrbit();
+    }
+
+    function physicsValues() {
+      const period = (2 * Math.PI * orbitRadius) / orbitSpeed;
+      const omega = orbitSpeed / orbitRadius;
+      const acceleration = (orbitSpeed * orbitSpeed) / orbitRadius;
+      $('periodValue').textContent = `${period.toFixed(2)} s`;
+      $('accelValue').textContent = `${acceleration.toFixed(2)} m/s²`;
+      $('omegaValue').textContent = `${omega.toFixed(2)} rad/s`;
+      $('distanceValue').textContent = `${orbitDistance.toFixed(1)} m`;
+      $('orbitRadiusValue').textContent = orbitRadius.toFixed(1);
+      $('orbitSpeedValue').textContent = orbitSpeed.toFixed(1);
+      const pausedText = currentLang === 'uk' ? 'Симуляцію призупинено' : 'A szimuláció szünetel';
+      const runningText = currentLang === 'uk' ? 'Симуляція працює' : 'A szimuláció fut';
+      $('orbitStatus').textContent = orbitRunning ? runningText : pausedText;
+      $('orbitToggle').textContent = orbitRunning
+        ? (currentLang === 'uk' ? 'Пауза' : 'Szünet')
+        : (currentLang === 'uk' ? 'Продовжити' : 'Folytatás');
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+      const head = 9;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath(); ctx.fill();
+      ctx.font = '700 12px system-ui';
+      ctx.fillText(label, x2 + 8, y2 - 7);
+    }
+
+    function drawOrbit() {
+      if (!orbitCanvas || !orbitCtx) return;
+      const w = orbitCanvas.clientWidth || 600;
+      const h = orbitCanvas.clientHeight || 345;
+      const ctx = orbitCtx;
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.min(w * .34, h * .36, 130);
+      const radiusPx = maxR * (.48 + (orbitRadius - 1) / 7 * .52);
+      const px = cx + Math.cos(orbitAngle) * radiusPx;
+      const py = cy + Math.sin(orbitAngle) * radiusPx;
+
+      // Orbit path and faint radial guides
+      ctx.save();
+      ctx.setLineDash([5, 7]);
+      ctx.strokeStyle = 'rgba(169,208,246,.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, radiusPx, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(171,203,238,.18)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx - maxR - 18, cy); ctx.lineTo(cx + maxR + 18, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - maxR - 18); ctx.lineTo(cx, cy + maxR + 18); ctx.stroke();
+
+      // Glowing trail
+      if (trail.length > 1) {
+        ctx.beginPath();
+        trail.forEach((pt, i) => i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y));
+        ctx.strokeStyle = 'rgba(76,205,246,.58)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke();
+      }
+
+      // Radius vector
+      ctx.strokeStyle = 'rgba(141,189,239,.82)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+      ctx.fillStyle = '#d8ebff'; ctx.font = '700 12px system-ui'; ctx.fillText('r', (cx + px) / 2 + 5, (cy + py) / 2 - 5);
+
+      // Center point
+      ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fillStyle = '#e8f3ff'; ctx.fill();
+      ctx.font = '700 11px system-ui'; ctx.fillStyle = '#bfd2ea'; ctx.fillText('O', cx + 9, cy + 15);
+
+      if (showVectors) {
+        const tangentX = -Math.sin(orbitAngle);
+        const tangentY = Math.cos(orbitAngle);
+        const vecLen = 37 + orbitSpeed * 1.2;
+        drawArrow(ctx, px, py, px + tangentX * vecLen, py + tangentY * vecLen, '#ffbd69', 'v');
+        const inwardLen = 25 + Math.min(orbitSpeed * orbitSpeed / orbitRadius, 24) * .7;
+        drawArrow(ctx, px, py, px - Math.cos(orbitAngle) * inwardLen, py - Math.sin(orbitAngle) * inwardLen, '#ff6e78', 'a');
+      }
+
+      // Moving body with glow
+      const glow = ctx.createRadialGradient(px, py, 2, px, py, 25);
+      glow.addColorStop(0, 'rgba(77,205,255,.48)');
+      glow.addColorStop(1, 'rgba(77,205,255,0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(px, py, 25, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fillStyle = '#5dd8ff'; ctx.fill();
+      ctx.strokeStyle = '#e1f8ff'; ctx.lineWidth = 2; ctx.stroke();
+
+      // Small direction marker
+      ctx.font = '11px system-ui'; ctx.fillStyle = 'rgba(202,222,245,.78)';
+      ctx.fillText(currentLang === 'uk' ? 'Траєкторія' : 'Pálya', 15, 23);
+    }
+
+    function animateOrbit(timestamp) {
+      if (!lastFrame) lastFrame = timestamp;
+      const dt = Math.min((timestamp - lastFrame) / 1000, .05);
+      lastFrame = timestamp;
+      if (orbitRunning) {
+        // Slow the model slightly so the vectors and direction are easy to follow.
+        const simulatedDt = dt * .72;
+        orbitAngle += (orbitSpeed / orbitRadius) * simulatedDt;
+        orbitDistance += orbitSpeed * simulatedDt;
+        const w = orbitCanvas.clientWidth || 600;
+        const h = orbitCanvas.clientHeight || 345;
+        const rr = Math.min(w * .34, h * .36, 130) * (.48 + (orbitRadius - 1) / 7 * .52);
+        trail.push({ x: w / 2 + Math.cos(orbitAngle) * rr, y: h / 2 + Math.sin(orbitAngle) * rr });
+        if (trail.length > 70) trail.shift();
+        physicsValues();
+      }
+      drawOrbit();
+      requestAnimationFrame(animateOrbit);
+    }
+
+    $('orbitRadius').addEventListener('input', e => {
+      orbitRadius = Number(e.target.value);
+      trail = [];
+      physicsValues(); drawOrbit();
+    });
+    $('orbitSpeed').addEventListener('input', e => {
+      orbitSpeed = Number(e.target.value);
+      physicsValues(); drawOrbit();
+    });
+    $('showVectors').addEventListener('change', e => { showVectors = e.target.checked; drawOrbit(); });
+    $('orbitToggle').addEventListener('click', () => { orbitRunning = !orbitRunning; physicsValues(); });
+    $('orbitReset').addEventListener('click', () => {
+      orbitAngle = -Math.PI / 2; orbitDistance = 0; trail = [];
+      orbitRunning = true; lastFrame = 0; physicsValues(); drawOrbit();
+    });
+    // Use modern observers where available, with fallbacks for older browsers.
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(resizeOrbitCanvas).observe(orbitCanvas);
+    } else {
+      window.addEventListener('resize', resizeOrbitCanvas);
+    }
+
+    // Reveal sections as they enter the viewport.
+    if ('IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .12 });
+      document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+    } else {
+      document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+    }
+    window.addEventListener('scroll', () => $('topbar')?.classList.toggle('scrolled', window.scrollY > 8), { passive: true });
+
+    physicsValues();
+    resizeOrbitCanvas();
+    requestAnimationFrame(animateOrbit);
+    setLanguage('hu');
+
+</script>
+</body>
+</html>
